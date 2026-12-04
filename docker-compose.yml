@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_PASSWORD: admin123
+    ports: 
+      - "5432:5432"
+  
+  usuarios:
+    build: ./services/usuarios
+    environment:
+      DB_HOST: db
+    ports: 
+      - "3001:3001"
+    restart: always
+  
+  tickets:
+    build: ./services/tickets
+    environment:
+      DB_HOST: db
+      USERS_SVC: usuarios
+    ports: 
+      - "3002:3002"
+    restart: always
+
+  respuestas:
+    build: ./services/respuestas
+    environment:
+      DB_HOST: db
+    ports: 
+      - "3003:3003"
+    restart: always
+
+  frontend:
+    image: nginx:alpine
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+    ports: 
+      - "8080:80"
+    restart: always
